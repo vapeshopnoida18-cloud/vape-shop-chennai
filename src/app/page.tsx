@@ -1,0 +1,29 @@
+import { Header } from "@/components/sections/Header";
+import { HeroSection } from "@/components/sections/HeroSection";
+import { IntroAndDeliverySection } from "@/components/sections/IntroAndDeliverySection";
+import { CatalogSection } from "@/components/sections/CatalogSection";
+import { AboutSection } from "@/components/sections/AboutSection";
+import { QualityStandardsSection } from "@/components/sections/QualityStandardsSection";
+import { WhyChooseUsAndFaqSection } from "@/components/sections/WhyChooseUsAndFaqSection";
+import { ReviewsSection } from "@/components/sections/ReviewsSection";
+import { ContactSection } from "@/components/sections/ContactSection";
+import { Footer } from "@/components/sections/Footer";
+
+export default function HomePage() {
+  return (
+    <>
+      <Header />
+      <main className="flex-1 bg-white">
+        <HeroSection />
+        <IntroAndDeliverySection />
+        <CatalogSection />
+        <AboutSection />
+        <QualityStandardsSection />
+        <WhyChooseUsAndFaqSection />
+        <ReviewsSection />
+        <ContactSection />
+      </main>
+      <Footer />
+    </>
+  );
+}
