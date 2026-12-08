@@ -51,7 +51,9 @@ function isPlaceholderUrl(value) {
 
 async function runAudit() {
   const { baseUrl, requireProductionDomain } = parseArgs(process.argv.slice(2));
-  const configuredProdUrl = (process.env.NEXT_PUBLIC_SITE_URL || "")
+  const configuredProdUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://www.vapeshoppchennai.com"
+  )
     .trim()
     .replace(/\/+$/, "");
 
@@ -304,22 +306,69 @@ async function runAudit() {
     const sitemapRes = await fetchWithTimeout(`${baseUrl}/sitemap.xml`);
     const sitemapBody = await sitemapRes.text();
     if (sitemapRes.status === 200 && sitemapBody.includes("<urlset")) {
-      if (isPlaceholderUrl(sitemapBody.match(/<loc>(.*?)<\/loc>/)?.[1] || "")) {
+      const locs = [...sitemapBody.matchAll(/<loc>(.*?)<\/loc>/g)].map(
+        (m) => m[1]
+      );
+      const urlCount = [...sitemapBody.matchAll(/<url>/g)].length;
+      if (locs.some((loc) => isPlaceholderUrl(loc))) {
         addResult("FAIL", "sitemap.xml", "Contains placeholder/localhost URL");
-      } else if (!configuredProdUrl && !sitemapBody.includes("<url>")) {
+      } else if (urlCount === 0 || locs.length === 0) {
+        addResult("FAIL", "sitemap.xml", "HTTP 200 but <urlset> is empty");
+      } else if (
+        configuredProdUrl &&
+        !locs.every((loc) => loc.startsWith(configuredProdUrl))
+      ) {
         addResult(
-          "WARN",
-          "sitemap.xml",
-          "HTTP 200; empty <urlset> because NEXT_PUBLIC_SITE_URL is unset (production blocker)"
+          "FAIL",
+          "sitemap.xml origin",
+          `Some sitemap URLs do not match ${configuredProdUrl}`
         );
       } else {
-        addResult("PASS", "sitemap.xml", `HTTP 200 (${sitemapBody.length} bytes)`);
+        addResult(
+          "PASS",
+          "sitemap.xml",
+          `HTTP 200 (${urlCount} URLs, ${sitemapBody.length} bytes)`
+        );
       }
     } else {
       addResult("FAIL", "sitemap.xml", `HTTP ${sitemapRes.status}`);
     }
   } catch (err) {
     addResult("FAIL", "sitemap.xml", String(err));
+  }
+
+  // 6b. Key indexable routes spot-check
+  const keyRoutes = [
+    "/products",
+    "/locations",
+    "/collections/disposable-vapes",
+    "/locations/t-nagar",
+    "/products/elfbar-bc5000-disposable-vape-grape-energy",
+    "/contact",
+  ];
+  for (const route of keyRoutes) {
+    try {
+      const res = await fetchWithTimeout(`${baseUrl}${route}`);
+      if (res.status !== 200) {
+        addResult("FAIL", `Route ${route}`, `Expected 200, got ${res.status}`);
+        continue;
+      }
+      const routeHtml = await res.text();
+      const $r = load(routeHtml);
+      const canon = $r('link[rel="canonical"]').attr("href") || "";
+      const h1Count = $r("h1").length;
+      if (!canon.startsWith(configuredProdUrl) || h1Count !== 1) {
+        addResult(
+          "FAIL",
+          `Route ${route}`,
+          `canonical=${canon || "missing"}, h1Count=${h1Count}`
+        );
+      } else {
+        addResult("PASS", `Route ${route}`, `HTTP 200, canonical=${canon}`);
+      }
+    } catch (err) {
+      addResult("FAIL", `Route ${route}`, String(err));
+    }
   }
 
   // 7. Bounded internal asset/link checks

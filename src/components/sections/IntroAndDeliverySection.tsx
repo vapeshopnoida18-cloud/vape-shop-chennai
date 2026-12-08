@@ -147,10 +147,11 @@ export function IntroAndDeliverySection() {
               {visibleAreas.map((area) => {
                 const isActive = area.name === selectedArea;
                 return (
-                  <button
-                    key={area.name}
-                    type="button"
-                    onClick={() => setSelectedArea(area.name)}
+                  <Link
+                    key={area.slug}
+                    href={`/locations/${area.slug}`}
+                    onMouseEnter={() => setSelectedArea(area.name)}
+                    onFocus={() => setSelectedArea(area.name)}
                     className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                       isActive
                         ? "border-[#d3a916] bg-[#d3a916]/15 text-[#0f2433]"
@@ -169,15 +170,20 @@ export function IntroAndDeliverySection() {
                     <span className="text-[11px] text-slate-500">
                       ({area.eta})
                     </span>
-                  </button>
+                  </Link>
                 );
               })}
             </div>
 
             <p className="mt-3 text-xs text-slate-600">
               Selected hub:{" "}
-              <strong className="text-[#0f2433]">{activeArea.name}</strong> (
-              {activeArea.zone}) — Estimated express dispatch:{" "}
+              <Link
+                href={`/locations/${activeArea.slug}`}
+                className="font-bold text-[#0f2433] underline decoration-[#d3a916]"
+              >
+                {activeArea.name}
+              </Link>{" "}
+              ({activeArea.zone}) — Estimated express dispatch:{" "}
               <strong className="text-[#9a7808]">{activeArea.eta}</strong>.
             </p>
           </div>

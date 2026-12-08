@@ -1,3 +1,4 @@
+import { HomeJsonLd } from "@/components/seo/JsonLd";
 import { Header } from "@/components/sections/Header";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { IntroAndDeliverySection } from "@/components/sections/IntroAndDeliverySection";
@@ -12,6 +13,7 @@ import { Footer } from "@/components/sections/Footer";
 export default function HomePage() {
   return (
     <>
+      <HomeJsonLd />
       <Header />
       <main className="flex-1 bg-white">
         <HeroSection />

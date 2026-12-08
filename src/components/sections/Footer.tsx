@@ -1,6 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { seoConfig } from "@/config/seo";
+import { COLLECTION_PAGES } from "@/data/catalog";
+
+const CATEGORY_LINK_MAP: Record<string, string> = {
+  "High-Puff Disposable Vapes (5K to 50K)": "/collections/disposable-vapes",
+  "Refillable Pod Mod Kits & Systems": "/collections/pod-systems",
+  "Nicotine Salt E-Liquids (20mg, 50mg)": "/collections/premium-e-liquids",
+  "Freebase Sub-Ohm E-Liquids": "/collections/premium-e-liquids",
+  "Original Mesh Replacement Coils": "/collections/coils-and-pods",
+  "Leak-Proof Refillable Pod Cartridges": "/collections/coils-and-pods",
+  "Starter Vape Kits for Adults": "/collections/starter-kits",
+  "Dual Flavor & Boost Mode Devices": "/collections/disposable-vapes",
+};
 
 export function Footer() {
   return (
@@ -64,12 +76,12 @@ export function Footer() {
             <ul className="mt-4 space-y-2 text-xs text-slate-300">
               {seoConfig.topBrands.map((brand) => (
                 <li key={brand}>
-                  <a
-                    href="#products"
+                  <Link
+                    href="/products"
                     className="transition hover:text-[#d3a916]"
                   >
                     {brand}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -87,12 +99,12 @@ export function Footer() {
             <ul className="mt-4 space-y-2 text-xs text-slate-300">
               {seoConfig.footerCategories.map((category) => (
                 <li key={category}>
-                  <a
-                    href="#products"
+                  <Link
+                    href={CATEGORY_LINK_MAP[category] ?? "/products"}
                     className="transition hover:text-[#d3a916]"
                   >
                     {category}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -109,9 +121,9 @@ export function Footer() {
             </h3>
             <ul className="mt-4 space-y-2 text-xs text-slate-300">
               {seoConfig.serviceAreas.slice(0, 9).map((hub) => (
-                <li key={hub.name}>
-                  <a
-                    href="#locations"
+                <li key={hub.slug}>
+                  <Link
+                    href={`/locations/${hub.slug}`}
                     className="inline-flex items-center gap-1.5 transition hover:text-[#d3a916]"
                   >
                     <span className="text-[#d3a916]" aria-hidden="true">
@@ -120,7 +132,7 @@ export function Footer() {
                     <span>
                       Vape Delivery {hub.name} ({hub.eta})
                     </span>
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -133,14 +145,23 @@ export function Footer() {
             Popular Chennai Categories • 100% Authentic Stock
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
+            {COLLECTION_PAGES.map((col) => (
+              <Link
+                key={col.slug}
+                href={`/collections/${col.slug}`}
+                className="rounded-lg border border-[#d3a916]/30 bg-[#0f2433] px-3 py-1.5 text-[11px] font-semibold text-[#d3a916] transition hover:border-[#d3a916] hover:text-white"
+              >
+                {col.category} Chennai
+              </Link>
+            ))}
             {seoConfig.trendingSearches.map((term) => (
-              <a
+              <Link
                 key={term}
-                href="#products"
+                href="/products"
                 className="rounded-lg border border-white/10 bg-[#0f2433] px-3 py-1.5 text-[11px] font-medium text-slate-300 transition hover:border-[#d3a916]/60 hover:text-white"
               >
                 {term}
-              </a>
+              </Link>
             ))}
           </div>
         </div>
@@ -151,13 +172,16 @@ export function Footer() {
             © {new Date().getFullYear()} {seoConfig.brandName}.{" "}
             {seoConfig.ageNotice}
           </p>
-          <div className="flex items-center gap-4">
-            <a href="#faq" className="hover:text-[#d3a916]">
-              FAQ
-            </a>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/products" className="hover:text-[#d3a916]">
+              All Products
+            </Link>
             <Link href="/locations" className="hover:text-[#d3a916]">
               Delivery Areas
             </Link>
+            <a href="/#faq" className="hover:text-[#d3a916]">
+              FAQ
+            </a>
             <Link href="/contact" className="hover:text-[#d3a916]">
               Contact
             </Link>

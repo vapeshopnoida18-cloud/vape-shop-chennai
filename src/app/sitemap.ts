@@ -1,45 +1,66 @@
 import type { MetadataRoute } from "next";
 import { seoConfig } from "@/config/seo";
-import { CATALOG_ITEMS } from "@/data/catalog";
-import { CHENNAI_HUBS, CHENNAI_LOCALITIES } from "@/data/locations";
+import { CATALOG_ITEMS, COLLECTION_PAGES } from "@/data/catalog";
+import { getAllLocationSlugs } from "@/data/locations";
+
+const LAST_CONTENT_UPDATE = "2026-12-08";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  if (!seoConfig.siteUrl) {
-    return [];
-  }
+  const siteUrl = seoConfig.siteUrl;
 
-  const productEntries: MetadataRoute.Sitemap = CATALOG_ITEMS.map((item) => ({
-    url: `${seoConfig.siteUrl}/products/${item.slug}`,
-    changeFrequency: "weekly",
-    priority: 0.7,
-  }));
-
-  const locationSlugs = new Set<string>([
-    ...CHENNAI_LOCALITIES.map((l) => l.slug),
-    ...CHENNAI_HUBS.map((h) => h.slug),
-  ]);
-
-  const locationEntries: MetadataRoute.Sitemap = [...locationSlugs].map(
-    (slug) => ({
-      url: `${seoConfig.siteUrl}/locations/${slug}`,
+  const collectionEntries: MetadataRoute.Sitemap = COLLECTION_PAGES.map(
+    (col) => ({
+      url: `${siteUrl}/collections/${col.slug}`,
+      lastModified: LAST_CONTENT_UPDATE,
       changeFrequency: "weekly",
-      priority: 0.75,
+      priority: 0.85,
     })
   );
 
+  const locationEntries: MetadataRoute.Sitemap = getAllLocationSlugs().map(
+    (slug) => ({
+      url: `${siteUrl}/locations/${slug}`,
+      lastModified: LAST_CONTENT_UPDATE,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    })
+  );
+
+  const productEntries: MetadataRoute.Sitemap = CATALOG_ITEMS.map((item) => ({
+    url: `${siteUrl}/products/${item.slug}`,
+    lastModified: LAST_CONTENT_UPDATE,
+    changeFrequency: "weekly",
+    priority: 0.75,
+    images: [`${siteUrl}${item.image}`],
+  }));
+
   return [
     {
-      url: `${seoConfig.siteUrl}/`,
+      url: `${siteUrl}/`,
+      lastModified: LAST_CONTENT_UPDATE,
       changeFrequency: "weekly",
       priority: 1,
+      images: [
+        `${siteUrl}/banner/banner1.png`,
+        `${siteUrl}/opengraph-image`,
+      ],
     },
     {
-      url: `${seoConfig.siteUrl}/locations`,
+      url: `${siteUrl}/products`,
+      lastModified: LAST_CONTENT_UPDATE,
       changeFrequency: "weekly",
-      priority: 0.85,
+      priority: 0.9,
     },
     {
-      url: `${seoConfig.siteUrl}/contact`,
+      url: `${siteUrl}/locations`,
+      lastModified: LAST_CONTENT_UPDATE,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    ...collectionEntries,
+    {
+      url: `${siteUrl}/contact`,
+      lastModified: LAST_CONTENT_UPDATE,
       changeFrequency: "monthly",
       priority: 0.8,
     },

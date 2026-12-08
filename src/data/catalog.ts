@@ -1000,6 +1000,107 @@ export function getProductBySlug(slug: string): CatalogItem | undefined {
   return CATALOG_ITEMS.find((item) => item.slug === slug);
 }
 
+export interface CollectionMeta {
+  slug: string;
+  category: Exclude<ProductCategory, "All">;
+  title: string;
+  headline: string;
+  description: string;
+  intro: string;
+  highlights: string[];
+}
+
+export const COLLECTION_PAGES: CollectionMeta[] = [
+  {
+    slug: "disposable-vapes",
+    category: "Disposable Vapes",
+    title: "Disposable Vapes in Chennai — 5K to 80K Puffs | Vape Shop Chennai",
+    headline: "Disposable Vapes in Chennai",
+    description:
+      "Buy 100% authentic disposable vapes in Chennai including Elf Bar, Lost Mary, Nasty Bolt 50K, iGET, Geek Bar & Al Fakher. 30–60 min discreet delivery.",
+    intro:
+      "Explore QR-verified disposable vapes from 5,000 to 80,000 puffs with USB-C fast charging, dual-mesh coils, and smart e-liquid displays—dispatched across Chennai in 30–60 minutes.",
+    highlights: [
+      "Elf Bar BC5000, BC10000, AF5000, Raya D1/D2/D3 & Moonnight 40K",
+      "Lost Mary MT35000 Turbo, BM6000 & Nera FullView 70000",
+      "Nasty Bolt 50K, Geek Bar Burj 80000, iGET 10K/18K/50K & Bang Box 30K",
+    ],
+  },
+  {
+    slug: "pod-systems",
+    category: "Pod Systems",
+    title: "Refillable Pod Systems in Chennai — Caliburn & Vaporesso | Vape Shop Chennai",
+    headline: "Refillable Pod Systems in Chennai",
+    description:
+      "Shop original Uwell Caliburn, Vaporesso XROS, Geekvape Aegis Boost & VOOPOO Argus pod systems in Chennai with 30–60 min same-day delivery.",
+    intro:
+      "Upgrade to compact, leak-resistant refillable pod systems engineered for nicotine salts and freebase e-liquids, backed by scannable brand security seals.",
+    highlights: [
+      "Uwell Caliburn G3, G3 Pro, G4 Mini, G5 KOKO & Classic",
+      "Vaporesso XROS 3 Mini, XROS 5 & Armour G 80W Pod Mod",
+      "Geekvape B60 Aegis Boost 2, VOOPOO Drag H40 Pro & Argus G2 Mini",
+    ],
+  },
+  {
+    slug: "starter-kits",
+    category: "Starter Kits",
+    title: "Vape Starter Kits in Chennai — Complete Adult Kits | Vape Shop Chennai",
+    headline: "Vape Starter Kits in Chennai",
+    description:
+      "Order complete vape starter kits in Chennai including Vaporesso GTX ONE, SMOK Priv N19, VOOPOO Drag & JUUL kits with fast doorstep delivery.",
+    intro:
+      "All-in-one starter vape kits built for adults 21+, combining regulated safety chips, adjustable wattage or draw-activated pods, and spare coils in factory-sealed boxes.",
+    highlights: [
+      "Vaporesso GTX ONE & GTX ONE Pro 40W Starter Kits",
+      "VOOPOO Drag & VMATE Limited Edition Dual Gift Set",
+      "SMOK Priv N19 30W & JUUL 4-Pod Starter Kit",
+    ],
+  },
+  {
+    slug: "premium-e-liquids",
+    category: "Premium E-Liquids",
+    title: "Imported Nicotine Salts & E-Liquids in Chennai | Vape Shop Chennai",
+    headline: "Premium E-Liquids & Nicotine Salts in Chennai",
+    description:
+      "Buy authentic imported 30ml nicotine salts in Chennai from Pod Salt UK, Elfliq & Nasty Juice. Fresh sealed batches with 30–60 min discreet delivery.",
+    intro:
+      "Factory-sealed 30ml nicotine salt e-liquids formulated for crisp flavor and smooth MTL delivery in refillable pod kits across Chennai.",
+    highlights: [
+      "Pod Salt UK Hit The Spot Classic Tobacco (30ml, 50VG/50PG)",
+      "Elfliq Ice King Premium Nic Salts (30ml Sealed Bottle)",
+      "Nasty Juice Imported Salt Nic 30ml Collection",
+    ],
+  },
+  {
+    slug: "coils-and-pods",
+    category: "Coils & Pods",
+    title: "Original Replacement Coils & Pods in Chennai | Vape Shop Chennai",
+    headline: "Original Replacement Coils & Pods in Chennai",
+    description:
+      "Order genuine replacement pods and mesh cartridges in Chennai for VOOPOO Argus V2 and Geekvape Q Series with 30–60 min express delivery.",
+    intro:
+      "Keep your refillable pod kit tasting fresh with factory-sealed multi-packs of leak-proof replacement cartridges and mesh coils.",
+    highlights: [
+      "VOOPOO Argus Top Fill Pod Cartridge V2 (3ml, 0.7Ω Pack of 3)",
+      "Geekvape Q Replacement Pod Cartridges (Pack of 3)",
+      "Mesh resistance guidance via WhatsApp support",
+    ],
+  },
+];
+
+export function getCollectionBySlug(slug: string): CollectionMeta | undefined {
+  return COLLECTION_PAGES.find((c) => c.slug === slug);
+}
+
+export function getCollectionSlugByCategory(
+  category: Exclude<ProductCategory, "All">
+): string {
+  return (
+    COLLECTION_PAGES.find((c) => c.category === category)?.slug ??
+    "disposable-vapes"
+  );
+}
+
 export const FAQ_ITEMS = [
   {
     question: "Which is the most trusted vape shop in Chennai for authentic products?",

@@ -1,12 +1,12 @@
 import type { Graph } from "schema-dts";
 import { seoConfig } from "@/config/seo";
-import { FAQ_ITEMS } from "@/data/catalog";
+import { CATALOG_ITEMS, FAQ_ITEMS } from "@/data/catalog";
+import { CHENNAI_LOCALITIES } from "@/data/locations";
 
-export function JsonLd() {
+export function SiteJsonLd() {
   const baseUrl = seoConfig.siteUrl;
-  const orgId = baseUrl ? `${baseUrl}/#organization` : "#organization";
-  const websiteId = baseUrl ? `${baseUrl}/#website` : "#website";
-  const webpageId = baseUrl ? `${baseUrl}/#webpage` : "#webpage";
+  const orgId = `${baseUrl}/#organization`;
+  const websiteId = `${baseUrl}/#website`;
 
   const graph: Graph = {
     "@context": "https://schema.org",
@@ -15,8 +15,8 @@ export function JsonLd() {
         "@type": "Organization",
         "@id": orgId,
         name: seoConfig.brandName,
-        logo: baseUrl ? `${baseUrl}/logo.png` : "/logo.png",
-        ...(baseUrl ? { url: `${baseUrl}/` } : {}),
+        logo: `${baseUrl}/logo.png`,
+        url: `${baseUrl}/`,
         ...(seoConfig.email ? { email: seoConfig.email } : {}),
         ...(seoConfig.phone ? { telephone: seoConfig.phone } : {}),
         areaServed: {
@@ -32,9 +32,63 @@ export function JsonLd() {
         "@type": "WebSite",
         "@id": websiteId,
         name: seoConfig.brandName,
-        ...(baseUrl ? { url: `${baseUrl}/` } : {}),
+        url: `${baseUrl}/`,
         inLanguage: seoConfig.language,
         publisher: {
+          "@id": orgId,
+        },
+      },
+    ],
+  };
+
+  const json = JSON.stringify(graph).replace(/</g, "\\u003c");
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: json }}
+    />
+  );
+}
+
+export function HomeJsonLd() {
+  const baseUrl = seoConfig.siteUrl;
+  const orgId = `${baseUrl}/#organization`;
+  const websiteId = `${baseUrl}/#website`;
+  const webpageId = `${baseUrl}/#webpage`;
+  const storeId = `${baseUrl}/#store`;
+
+  const graph: Graph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Store",
+        "@id": storeId,
+        name: seoConfig.brandName,
+        description: seoConfig.description,
+        url: `${baseUrl}/`,
+        image: `${baseUrl}/opengraph-image`,
+        logo: `${baseUrl}/logo.png`,
+        ...(seoConfig.phone ? { telephone: seoConfig.phone } : {}),
+        ...(seoConfig.email ? { email: seoConfig.email } : {}),
+        priceRange: "₹₹",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: seoConfig.city,
+          addressRegion: seoConfig.region,
+          addressCountry: seoConfig.countryCode,
+        },
+        areaServed: [
+          {
+            "@type": "City",
+            name: seoConfig.city,
+          },
+          ...CHENNAI_LOCALITIES.slice(0, 16).map((loc) => ({
+            "@type": "Place" as const,
+            name: `${loc.name}, Chennai`,
+          })),
+        ],
+        parentOrganization: {
           "@id": orgId,
         },
       },
@@ -43,14 +97,25 @@ export function JsonLd() {
         "@id": webpageId,
         name: seoConfig.title,
         description: seoConfig.description,
-        ...(baseUrl ? { url: `${baseUrl}/` } : {}),
+        url: `${baseUrl}/`,
         inLanguage: seoConfig.language,
         isPartOf: {
           "@id": websiteId,
         },
         about: {
-          "@id": orgId,
+          "@id": storeId,
         },
+      },
+      {
+        "@type": "ItemList",
+        name: "Featured Products at Vape Shop Chennai",
+        numberOfItems: 8,
+        itemListElement: CATALOG_ITEMS.slice(0, 8).map((item, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          name: item.name,
+          url: `${baseUrl}/products/${item.slug}`,
+        })),
       },
       {
         "@type": "FAQPage",

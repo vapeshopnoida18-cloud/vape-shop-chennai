@@ -5,18 +5,22 @@ const PLACEHOLDER_HOSTS = new Set([
   "127.0.0.1",
 ]);
 
-function normalizeSiteUrl(rawUrl: string | undefined): string | null {
-  if (!rawUrl) return null;
+const DEFAULT_PRODUCTION_SITE_URL = "https://www.vapeshoppchennai.com";
+
+function normalizeSiteUrl(rawUrl: string | undefined): string {
+  if (!rawUrl) return DEFAULT_PRODUCTION_SITE_URL;
   const trimmed = rawUrl.trim().replace(/\/+$/, "");
-  if (!trimmed) return null;
+  if (!trimmed) return DEFAULT_PRODUCTION_SITE_URL;
 
   try {
     const parsed = new URL(trimmed);
-    if (parsed.protocol !== "https:") return null;
-    if (PLACEHOLDER_HOSTS.has(parsed.hostname.toLowerCase())) return null;
+    if (parsed.protocol !== "https:") return DEFAULT_PRODUCTION_SITE_URL;
+    if (PLACEHOLDER_HOSTS.has(parsed.hostname.toLowerCase())) {
+      return DEFAULT_PRODUCTION_SITE_URL;
+    }
     return parsed.origin;
   } catch {
-    return null;
+    return DEFAULT_PRODUCTION_SITE_URL;
   }
 }
 
@@ -38,15 +42,18 @@ export const seoConfig = {
   hasProductionDomain: Boolean(configuredSiteUrl),
   title: "Vape Shop Chennai — 100% Authentic Store & 30-Min Express Delivery",
   description:
-    "Verified vape shop in Chennai for 100% authentic disposable vapes, refillable pod kits, coils, and imported nicotine salts with 30-60 minute discreet same-day delivery.",
+    "Top-rated vape shop in Chennai for 100% authentic disposable vapes, refillable pod kits, coils & imported nicotine salts. Discreet 30–60 min same-day delivery.",
   primaryKeyword: "Vape Shop Chennai",
   secondaryKeywords: [
-    "vape shop in Chennai",
-    "disposable vapes Chennai",
-    "pod systems Chennai",
-    "same-day vape delivery Chennai",
-    "authentic Elf Bar Chennai",
-    "Uwell Caliburn Chennai",
+    "vape shop chennai",
+    "vape shop in chennai",
+    "buy vape online chennai",
+    "disposable vapes chennai",
+    "pod systems chennai",
+    "same-day vape delivery chennai",
+    "authentic Elf Bar chennai",
+    "Uwell Caliburn chennai",
+    "vape store near me chennai",
   ],
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim() || "919829593886",
   phone: process.env.NEXT_PUBLIC_BUSINESS_PHONE?.trim() || "+91 98295 93886",
@@ -58,22 +65,22 @@ export const seoConfig = {
   deliveryEta: "30–60 mins",
   ageNotice: "Strictly for adults aged 21+ only.",
   serviceAreas: [
-    { name: "T. Nagar", eta: "25–35m", zone: "Central Chennai" },
-    { name: "Anna Nagar", eta: "30–40m", zone: "North-West Chennai" },
-    { name: "Adyar", eta: "25–35m", zone: "South Chennai" },
-    { name: "Velachery", eta: "30–45m", zone: "South Chennai" },
-    { name: "OMR (Thoraipakkam)", eta: "35–50m", zone: "IT Corridor" },
-    { name: "Nungambakkam", eta: "20–30m", zone: "Central Chennai" },
-    { name: "Alwarpet", eta: "25–35m", zone: "Central Chennai" },
-    { name: "Besant Nagar", eta: "30–40m", zone: "South Chennai" },
-    { name: "Mylapore", eta: "25–35m", zone: "Central Chennai" },
-    { name: "Guindy", eta: "30–40m", zone: "South-West Chennai" },
-    { name: "Porur", eta: "35–50m", zone: "West Chennai" },
-    { name: "ECR (Neelankarai)", eta: "40–60m", zone: "Coastal Corridor" },
-    { name: "Kilpauk", eta: "25–40m", zone: "Central-North" },
-    { name: "Kodambakkam", eta: "25–35m", zone: "Central-West" },
-    { name: "Sholinganallur", eta: "40–55m", zone: "OMR South" },
-    { name: "Thiruvanmiyur", eta: "30–45m", zone: "South Chennai" },
+    { slug: "t-nagar", name: "T. Nagar", eta: "25–35m", zone: "Central Chennai" },
+    { slug: "anna-nagar", name: "Anna Nagar", eta: "30–40m", zone: "North-West Chennai" },
+    { slug: "adyar", name: "Adyar", eta: "25–35m", zone: "South Chennai" },
+    { slug: "velachery", name: "Velachery", eta: "30–45m", zone: "South Chennai" },
+    { slug: "omr-thoraipakkam", name: "OMR (Thoraipakkam)", eta: "35–50m", zone: "IT Corridor" },
+    { slug: "nungambakkam", name: "Nungambakkam", eta: "20–30m", zone: "Central Chennai" },
+    { slug: "alwarpet", name: "Alwarpet", eta: "25–35m", zone: "Central Chennai" },
+    { slug: "besant-nagar", name: "Besant Nagar", eta: "30–40m", zone: "South Chennai" },
+    { slug: "mylapore", name: "Mylapore", eta: "25–35m", zone: "Central Chennai" },
+    { slug: "guindy", name: "Guindy", eta: "30–40m", zone: "South-West Chennai" },
+    { slug: "porur", name: "Porur", eta: "35–50m", zone: "West Chennai" },
+    { slug: "ecr-neelankarai", name: "ECR (Neelankarai)", eta: "40–60m", zone: "Coastal Corridor" },
+    { slug: "kilpauk", name: "Kilpauk", eta: "25–40m", zone: "Central-North" },
+    { slug: "kodambakkam", name: "Kodambakkam", eta: "25–35m", zone: "Central-West" },
+    { slug: "sholinganallur", name: "Sholinganallur", eta: "40–55m", zone: "OMR South" },
+    { slug: "thiruvanmiyur", name: "Thiruvanmiyur", eta: "30–45m", zone: "South Chennai" },
   ],
   topBrands: [
     "Elf Bar Disposable Vapes (BC5000, AF5000)",

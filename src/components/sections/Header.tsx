@@ -4,8 +4,8 @@ import { buildWhatsAppHref } from "@/config/seo";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
 const NAV_LINKS = [
-  { label: "Home", href: "/#top" },
-  { label: "Products", href: "/#products" },
+  { label: "Home", href: "/" },
+  { label: "Products", href: "/products" },
   { label: "Brands", href: "/#brands" },
   { label: "Locations", href: "/locations" },
   { label: "FAQ", href: "/#faq" },
@@ -100,6 +100,22 @@ export function Header() {
           </a>
         </div>
       </div>
+
+      {/* Mobile Navigation Strip */}
+      <nav
+        aria-label="Mobile navigation"
+        className="flex items-center gap-4 overflow-x-auto border-t border-white/10 bg-[#0b1b27] px-4 py-2 text-xs font-medium text-slate-200 md:hidden"
+      >
+        {NAV_LINKS.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="shrink-0 whitespace-nowrap transition hover:text-[#d3a916]"
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }

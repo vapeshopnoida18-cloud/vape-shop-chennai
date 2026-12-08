@@ -10,8 +10,10 @@ import { seoConfig } from "@/config/seo";
 import {
   CATALOG_ITEMS,
   formatInr,
+  getCollectionSlugByCategory,
   getProductBySlug,
 } from "@/data/catalog";
+import { CHENNAI_HUBS } from "@/data/locations";
 
 export function generateStaticParams() {
   return CATALOG_ITEMS.map((item) => ({ slug: item.slug }));
@@ -34,25 +36,28 @@ export async function generateMetadata({
   return {
     title,
     description,
-    ...(seoConfig.siteUrl
-      ? {
-          alternates: {
-            canonical: `/products/${product.slug}`,
-          },
-        }
-      : {}),
+    alternates: {
+      canonical: `/products/${product.slug}`,
+    },
     openGraph: {
       type: "website",
       locale: seoConfig.locale,
       siteName: seoConfig.brandName,
       title,
       description,
+      url: `${seoConfig.siteUrl}/products/${product.slug}`,
       images: [
         {
           url: product.image,
           alt: product.name,
         },
       ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [product.image],
     },
   };
 }
@@ -68,21 +73,29 @@ export default async function ProductDetailPage({
     notFound();
   }
 
+  const collectionSlug = getCollectionSlugByCategory(product.category);
   const saveAmount = Math.max(0, product.mrp - product.price);
   const discountPct =
     product.mrp > 0 ? Math.round((saveAmount / product.mrp) * 100) : 0;
 
-  const related = CATALOG_ITEMS.filter(
-    (item) => item.slug !== product.slug
-  ).slice(0, 4);
+  const sameCategory = CATALOG_ITEMS.filter(
+    (item) => item.slug !== product.slug && item.category === product.category
+  );
+  const otherItems = CATALOG_ITEMS.filter(
+    (item) => item.slug !== product.slug && item.category !== product.category
+  );
+  const related = [...sameCategory, ...otherItems].slice(0, 4);
 
   const baseUrl = seoConfig.siteUrl;
+  const productUrl = `${baseUrl}/products/${product.slug}`;
   const productJsonLd: WithContext<Product> = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
+    sku: product.slug,
     description: product.description,
-    image: baseUrl ? `${baseUrl}${product.image}` : product.image,
+    image: `${baseUrl}${product.image}`,
+    url: productUrl,
     brand: {
       "@type": "Brand",
       name: product.brand,
@@ -93,7 +106,11 @@ export default async function ProductDetailPage({
       priceCurrency: "INR",
       price: String(product.price),
       availability: "https://schema.org/InStock",
-      ...(baseUrl ? { url: `${baseUrl}/products/${product.slug}` } : {}),
+      itemCondition: "https://schema.org/NewCondition",
+      url: productUrl,
+      seller: {
+        "@id": `${baseUrl}/#organization`,
+      },
     },
   };
 
@@ -105,21 +122,19 @@ export default async function ProductDetailPage({
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: baseUrl ? `${baseUrl}/` : "/",
+        item: `${baseUrl}/`,
       },
       {
         "@type": "ListItem",
         position: 2,
         name: product.category,
-        item: baseUrl ? `${baseUrl}/#products` : "/#products",
+        item: `${baseUrl}/collections/${collectionSlug}`,
       },
       {
         "@type": "ListItem",
         position: 3,
         name: product.name,
-        item: baseUrl
-          ? `${baseUrl}/products/${product.slug}`
-          : `/products/${product.slug}`,
+        item: productUrl,
       },
     ],
   };
@@ -151,7 +166,10 @@ export default async function ProductDetailPage({
               </li>
               <li aria-hidden="true">/</li>
               <li>
-                <Link href="/#products" className="hover:text-[#0f2433]">
+                <Link
+                  href={`/collections/${collectionSlug}`}
+                  className="hover:text-[#0f2433]"
+                >
                   {product.category}
                 </Link>
               </li>
@@ -349,6 +367,32 @@ export default async function ProductDetailPage({
                       View →
                     </span>
                   </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          {/* Chennai Delivery Locations Strip */}
+          <section className="mt-10 rounded-2xl border border-slate-200 bg-slate-50/60 p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-base font-extrabold text-[#0f2433]">
+                Express 30–60 Min Delivery Hubs for {product.name}
+              </h2>
+              <Link
+                href="/locations"
+                className="text-xs font-extrabold text-[#9a7808] hover:text-[#7c6106]"
+              >
+                All Chennai Areas →
+              </Link>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {CHENNAI_HUBS.map((hub) => (
+                <Link
+                  key={hub.slug}
+                  href={`/locations/${hub.slug}`}
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0f2433] transition hover:border-[#d3a916]"
+                >
+                  {hub.name} ({hub.eta})
                 </Link>
               ))}
             </div>

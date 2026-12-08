@@ -18,20 +18,21 @@ const pageDescription =
 export const metadata: Metadata = {
   title: pageTitle,
   description: pageDescription,
-  ...(seoConfig.siteUrl
-    ? {
-        alternates: {
-          canonical: "/locations",
-        },
-      }
-    : {}),
+  alternates: {
+    canonical: "/locations",
+  },
   openGraph: {
     type: "website",
     locale: seoConfig.locale,
     siteName: seoConfig.brandName,
     title: pageTitle,
     description: pageDescription,
-    ...(seoConfig.siteUrl ? { url: `${seoConfig.siteUrl}/locations` } : {}),
+    url: `${seoConfig.siteUrl}/locations`,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: pageTitle,
+    description: pageDescription,
   },
 };
 

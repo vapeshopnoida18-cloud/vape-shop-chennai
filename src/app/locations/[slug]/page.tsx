@@ -1,24 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { BreadcrumbList, WebPage, WithContext } from "schema-dts";
+import type {
+  BreadcrumbList,
+  FAQPage,
+  Service,
+  WebPage,
+  WithContext,
+} from "schema-dts";
 import { Header } from "@/components/sections/Header";
 import { Footer } from "@/components/sections/Footer";
 import { LocationProductsStrip } from "@/components/sections/LocationProductsStrip";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { buildWhatsAppHref, seoConfig } from "@/config/seo";
+import { COLLECTION_PAGES } from "@/data/catalog";
 import {
-  CHENNAI_HUBS,
-  CHENNAI_LOCALITIES,
+  getAllLocationSlugs,
   getLocationBySlug,
+  getNearbyLocations,
 } from "@/data/locations";
 
 export function generateStaticParams() {
-  const slugs = new Set<string>([
-    ...CHENNAI_LOCALITIES.map((l) => l.slug),
-    ...CHENNAI_HUBS.map((h) => h.slug),
-  ]);
-  return [...slugs].map((slug) => ({ slug }));
+  return getAllLocationSlugs().map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -38,22 +41,21 @@ export async function generateMetadata({
   return {
     title,
     description,
-    ...(seoConfig.siteUrl
-      ? {
-          alternates: {
-            canonical: `/locations/${location.slug}`,
-          },
-        }
-      : {}),
+    alternates: {
+      canonical: `/locations/${location.slug}`,
+    },
     openGraph: {
       type: "website",
       locale: seoConfig.locale,
       siteName: seoConfig.brandName,
       title,
       description,
-      ...(seoConfig.siteUrl
-        ? { url: `${seoConfig.siteUrl}/locations/${location.slug}` }
-        : {}),
+      url: `${seoConfig.siteUrl}/locations/${location.slug}`,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
     },
   };
 }
@@ -69,15 +71,30 @@ export default async function LocationDetailPage({
     notFound();
   }
 
-  const nearbyLocations = CHENNAI_LOCALITIES.filter(
-    (l) => l.slug !== location.slug
-  ).slice(0, 10);
+  const nearbyLocations = getNearbyLocations(location.slug, location.zone, 12);
 
   const waHref = buildWhatsAppHref(
     `Hi ${seoConfig.brandName}, I want to order for express delivery in ${location.name}, Chennai.`
   );
 
   const baseUrl = seoConfig.siteUrl;
+  const locationUrl = `${baseUrl}/locations/${location.slug}`;
+
+  const localFaqs = [
+    {
+      question: `Do you offer same-day vape delivery in ${location.name}, Chennai?`,
+      answer: `Yes. We dispatch 100% authentic, factory-sealed vapes, refillable pod kits, and nicotine salts to ${location.name} (${location.pincodes.join(", ")}) within ${location.eta} via our ${location.corridor}.`,
+    },
+    {
+      question: `Which landmarks in ${location.name} are covered for express dispatch?`,
+      answer: `Our local riders cover residential apartments, tech parks, and commercial streets across ${location.name} including ${location.landmarks} in plain, tamper-evident unbranded packaging.`,
+    },
+    {
+      question: `How can I verify product authenticity before accepting delivery in ${location.name}?`,
+      answer: `Every disposable vape, pod kit, and e-liquid delivered in ${location.name} arrives with an intact manufacturer hologram scratch-off QR code that you can scan directly on the brand's official portal.`,
+    },
+  ];
+
   const breadcrumbJsonLd: WithContext<BreadcrumbList> = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -86,21 +103,19 @@ export default async function LocationDetailPage({
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: baseUrl ? `${baseUrl}/` : "/",
+        item: `${baseUrl}/`,
       },
       {
         "@type": "ListItem",
         position: 2,
         name: "Chennai Locations",
-        item: baseUrl ? `${baseUrl}/locations` : "/locations",
+        item: `${baseUrl}/locations`,
       },
       {
         "@type": "ListItem",
         position: 3,
         name: location.name,
-        item: baseUrl
-          ? `${baseUrl}/locations/${location.slug}`
-          : `/locations/${location.slug}`,
+        item: locationUrl,
       },
     ],
   };
@@ -110,8 +125,46 @@ export default async function LocationDetailPage({
     "@type": "WebPage",
     name: `Vape Shop in ${location.name}, Chennai`,
     description: location.description,
-    ...(baseUrl ? { url: `${baseUrl}/locations/${location.slug}` } : {}),
+    url: locationUrl,
     inLanguage: seoConfig.language,
+    about: {
+      "@id": `${baseUrl}/#organization`,
+    },
+  };
+
+  const serviceJsonLd: WithContext<Service> = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: `Express Vape Delivery in ${location.name}, Chennai`,
+    serviceType: "Same-Day Authentic Vape & Pod Kit Delivery",
+    provider: {
+      "@id": `${baseUrl}/#organization`,
+    },
+    areaServed: {
+      "@type": "Place",
+      name: `${location.name}, Chennai, Tamil Nadu`,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: location.name,
+        addressRegion: seoConfig.region,
+        postalCode: location.pincodes.join(", "),
+        addressCountry: seoConfig.countryCode,
+      },
+    },
+    url: locationUrl,
+  };
+
+  const faqJsonLd: WithContext<FAQPage> = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: localFaqs.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
   };
 
   return (
@@ -119,10 +172,12 @@ export default async function LocationDetailPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify([webPageJsonLd, breadcrumbJsonLd]).replace(
-            /</g,
-            "\\u003c"
-          ),
+          __html: JSON.stringify([
+            webPageJsonLd,
+            serviceJsonLd,
+            breadcrumbJsonLd,
+            faqJsonLd,
+          ]).replace(/</g, "\\u003c"),
         }}
       />
       <Header />
@@ -240,11 +295,61 @@ export default async function LocationDetailPage({
             </div>
           </div>
 
+          {/* Category Quick Links for this Location */}
+          <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 className="text-base font-extrabold text-[#0f2433]">
+              Shop by Category in {location.name}, Chennai
+            </h2>
+            <p className="mt-1 text-xs text-slate-600">
+              All categories ship factory-sealed to {location.name} (
+              {location.pincodes.join(", ")}) in {location.eta}.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {COLLECTION_PAGES.map((col) => (
+                <Link
+                  key={col.slug}
+                  href={`/collections/${col.slug}`}
+                  className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-[#0f2433] transition hover:border-[#d3a916]"
+                >
+                  {col.category} →
+                </Link>
+              ))}
+              <Link
+                href="/products"
+                className="rounded-xl border border-[#d3a916]/50 bg-[#d3a916]/10 px-3.5 py-2 text-xs font-bold text-[#7c6106]"
+              >
+                View All 52 Products →
+              </Link>
+            </div>
+          </section>
+
+          {/* Local FAQs */}
+          <section className="mt-8 rounded-2xl border border-slate-200 bg-slate-50/60 p-6">
+            <h2 className="text-base font-extrabold text-[#0f2433]">
+              Vape Delivery FAQ — {location.name}, Chennai
+            </h2>
+            <div className="mt-4 grid gap-4 md:grid-cols-3">
+              {localFaqs.map((faq) => (
+                <div
+                  key={faq.question}
+                  className="rounded-xl border border-slate-200 bg-white p-4"
+                >
+                  <h3 className="text-xs font-extrabold text-[#0f2433]">
+                    {faq.question}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                    {faq.answer}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
           {/* Nearby Chennai Locations */}
-          <section className="mt-10 rounded-2xl border border-slate-200 bg-slate-50/60 p-6">
+          <section className="mt-8 rounded-2xl border border-slate-200 bg-slate-50/60 p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-base font-extrabold text-[#0f2433]">
-                Other Chennai Express Delivery Hubs
+                Nearby {location.zone} &amp; Chennai Delivery Hubs
               </h2>
               <Link
                 href="/locations"

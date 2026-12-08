@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { seoConfig } from "@/config/seo";
-import { JsonLd } from "@/components/seo/JsonLd";
+import { SiteJsonLd } from "@/components/seo/JsonLd";
 import { FloatingWhatsApp } from "@/components/sections/FloatingWhatsApp";
 
 export const viewport: Viewport = {
@@ -11,14 +11,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  ...(seoConfig.siteUrl
-    ? {
-        metadataBase: new URL(seoConfig.siteUrl),
-        alternates: {
-          canonical: "/",
-        },
-      }
-    : {}),
+  metadataBase: new URL(seoConfig.siteUrl),
+  alternates: {
+    canonical: "/",
+  },
   title: seoConfig.title,
   description: seoConfig.description,
   applicationName: seoConfig.brandName,
@@ -43,7 +39,7 @@ export const metadata: Metadata = {
     siteName: seoConfig.brandName,
     title: seoConfig.title,
     description: seoConfig.description,
-    ...(seoConfig.siteUrl ? { url: `${seoConfig.siteUrl}/` } : {}),
+    url: `${seoConfig.siteUrl}/`,
   },
   twitter: {
     card: "summary_large_image",
@@ -67,7 +63,7 @@ export default function RootLayout({
   return (
     <html lang={seoConfig.language} className="h-full">
       <body className="min-h-full bg-white text-[#0f2433] flex flex-col">
-        <JsonLd />
+        <SiteJsonLd />
         {children}
         <FloatingWhatsApp />
       </body>
