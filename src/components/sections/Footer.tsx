@@ -179,9 +179,9 @@ export function Footer() {
             <Link href="/locations" className="hover:text-[#d3a916]">
               Delivery Areas
             </Link>
-            <a href="/#faq" className="hover:text-[#d3a916]">
+            <Link href="/#faq" className="hover:text-[#d3a916]">
               FAQ
-            </a>
+            </Link>
             <Link href="/contact" className="hover:text-[#d3a916]">
               Contact
             </Link>
