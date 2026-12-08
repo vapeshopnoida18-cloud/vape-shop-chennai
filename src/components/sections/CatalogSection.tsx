@@ -9,10 +9,11 @@ import {
   formatInr,
   type ProductCategory,
 } from "@/data/catalog";
-import { buildProductOrderWhatsAppHref } from "@/config/seo";
+import { useDynamicContact } from "@/components/providers/DynamicContactProvider";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
 export function CatalogSection() {
+  const { buildProductWaHref } = useDynamicContact();
   const [activeCategory, setActiveCategory] = useState<ProductCategory>("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
@@ -60,7 +61,7 @@ export function CatalogSection() {
               Verified 100% Authentic Catalog
             </p>
             <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0f2433] sm:text-3xl">
-              Trending Devices &amp; Flavors
+              Trending Devices &amp; Flavors at Vape Shop Chennai
             </h2>
             <p className="mt-1 text-sm text-slate-600">
               Showing {filteredItems.length} verified products with same-day
@@ -156,7 +157,7 @@ export function CatalogSection() {
               const discountPct =
                 item.mrp > 0 ? Math.round((saveAmount / item.mrp) * 100) : 0;
               const isSaved = Boolean(savedIds[item.id]);
-              const orderHref = buildProductOrderWhatsAppHref({
+              const orderHref = buildProductWaHref({
                 name: item.name,
                 price: formatInr(item.price),
                 slug: item.slug,
@@ -256,6 +257,8 @@ export function CatalogSection() {
                       </Link>
                       <a
                         href={orderHref}
+                        data-whatsapp-link=""
+                        data-whatsapp-text={`Hi, I want to order ${item.name} (${formatInr(item.price)})`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#d3a916] px-3 py-2 text-xs font-extrabold text-[#0f2433] shadow-sm transition hover:bg-[#be9712]"

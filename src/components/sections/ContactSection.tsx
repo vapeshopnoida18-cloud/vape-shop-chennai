@@ -1,9 +1,14 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { buildWhatsAppHref, seoConfig } from "@/config/seo";
+import { seoConfig } from "@/config/seo";
+import {
+  DynamicPhoneLink,
+  useDynamicContact,
+} from "@/components/providers/DynamicContactProvider";
 
 export function ContactSection() {
+  const { phone, buildWaHref } = useDynamicContact();
   const [name, setName] = useState("");
   const [area, setArea] = useState<string>(seoConfig.serviceAreas[0].name);
   const [product, setProduct] = useState("");
@@ -28,9 +33,8 @@ export function ContactSection() {
     setStatus("submitted");
   }
 
-  const directWa = buildWhatsAppHref(
-    `Hi ${seoConfig.brandName}, my name is ${name || "Customer"}. Area: ${area}. Interested in: ${product || "Available devices"}.`
-  );
+  const waMessage = `Hi ${seoConfig.brandName}, my name is ${name || "Customer"}. Area: ${area}. Interested in: ${product || "Available devices"}.`;
+  const directWa = buildWaHref(waMessage);
 
   return (
     <section
@@ -77,15 +81,10 @@ export function ContactSection() {
                   Adults 21+ Only
                 </span>
               </div>
-              {seoConfig.phone && (
+              {phone && (
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-slate-500">Phone</span>
-                  <a
-                    href={`tel:${seoConfig.phone}`}
-                    className="font-bold text-[#0f2433] underline decoration-[#d3a916]"
-                  >
-                    {seoConfig.phone}
-                  </a>
+                  <DynamicPhoneLink className="font-bold text-[#0f2433] underline decoration-[#d3a916]" />
                 </div>
               )}
               {seoConfig.email && (
@@ -205,6 +204,8 @@ export function ContactSection() {
                   {directWa ? (
                     <a
                       href={directWa}
+                      data-whatsapp-link=""
+                      data-whatsapp-text={waMessage}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-2 inline-flex rounded-lg bg-[#d3a916] px-3.5 py-2 font-bold text-[#0f2433] hover:bg-[#be9712]"
@@ -230,6 +231,8 @@ export function ContactSection() {
                 {directWa && (
                   <a
                     href={directWa}
+                    data-whatsapp-link=""
+                    data-whatsapp-text={waMessage}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-[#0f2433] transition hover:border-[#d3a916]"

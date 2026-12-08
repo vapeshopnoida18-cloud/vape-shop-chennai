@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { buildWhatsAppHref } from "@/config/seo";
+import { DynamicWhatsAppLink } from "@/components/providers/DynamicContactProvider";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
 const NAV_LINKS = [
@@ -12,10 +12,10 @@ const NAV_LINKS = [
   { label: "Contact", href: "/contact" },
 ];
 
+const HEADER_WA_MESSAGE =
+  "Hi Vape Shop Chennai, I would like to check product availability and 30-60 min delivery.";
+
 export function Header() {
-  const whatsappHref = buildWhatsAppHref(
-    "Hi Vape Shop Chennai, I would like to check product availability and 30-60 min delivery."
-  );
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-[#0f2433] text-white shadow-sm">
@@ -89,15 +89,13 @@ export function Header() {
             </span>
           </Link>
 
-          <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
+          <DynamicWhatsAppLink
+            message={HEADER_WA_MESSAGE}
             className="inline-flex items-center gap-2 rounded-lg bg-[#d3a916] px-4 py-2 text-xs font-extrabold text-[#0f2433] shadow-sm transition hover:bg-[#be9712] sm:text-sm"
           >
             <WhatsAppIcon className="h-4 w-4" />
             <span>Order on WhatsApp</span>
-          </a>
+          </DynamicWhatsAppLink>
         </div>
       </div>
 

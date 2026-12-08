@@ -2,46 +2,41 @@
 
 ## 1. Project Summary
 - **Brand / Target**: Vape Shop Chennai (`Chennai, Tamil Nadu, India`, locale `en-IN` / `en_IN`)
-- **Architecture**: Single-page Next.js 16 App Router (TypeScript, Tailwind CSS v4, Server Components by default with isolated `"use client"` interactive sections)
-- **Visual Theme**: White background (`#ffffff`), deep navy primary (`#0f2433` / `#0b1b27`), and `#d3a916` gold secondary accent (using `#8a6b05` / `#9a7808` for text on white to preserve contrast).
+- **Production Domain**: `https://www.vapeshoppchennai.com` (set as default production fallback in `src/config/seo.ts` and `.env.example`, preventing empty sitemaps or missing canonicals if `NEXT_PUBLIC_SITE_URL` is omitted at build time)
+- **Architecture**: Multi-route Next.js 16.5.0 App Router (TypeScript, Tailwind CSS v4, Server Components by default, isolated `"use client"` interactive sections)
+- **Visual Theme**: White background (`#ffffff`), deep navy primary (`#0f2433` / `#0b1b27`), and `#d3a916` gold secondary accent
 
-## 2. Files Created & Updated
-- `package.json`: Added scripts `dev`, `build`, `start`, `lint`, `typecheck`, `seo:audit`, `seo:lighthouse`, `seo:check` and installed `next`, `react`, `react-dom`, `typescript`, `@types/react`, `@types/react-dom`, `@types/node`, `tailwindcss`, `@tailwindcss/postcss`, `eslint`, `eslint-config-next`, `schema-dts`, `@lhci/cli`, `cheerio`.
-- `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `eslint.config.mjs`, `.gitignore`, `.env.example`
-- `src/config/seo.ts`: Central SEO configuration, verified service areas in Chennai, and validated `NEXT_PUBLIC_SITE_URL` handling (rejects `localhost`, `example.com`, and non-HTTPS URLs).
-- `src/data/catalog.ts`: Verified catalog items, categories, and Chennai FAQs (no fabricated prices, discounts, or fake customer reviews).
-- `src/components/seo/JsonLd.tsx`: Typed `schema-dts` JSON-LD `@graph` (`Organization`, `WebSite`, `WebPage`, `FAQPage`) serialized with `<` escaped as `\u003c`.
-- `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/contact/page.tsx`, `src/app/globals.css`, `src/app/not-found.tsx`
-- `src/app/robots.ts`, `src/app/sitemap.ts`, `src/app/opengraph-image.tsx`, `src/app/icon.tsx`
-- `src/components/sections/`: `Header.tsx`, `HeroSection.tsx`, `CatalogSection.tsx`, `AboutSection.tsx`, `QualityStandardsSection.tsx`, `WhyChooseUsAndFaqSection.tsx`, `ContactSection.tsx`, `ContactInquiryForm.tsx`, `Footer.tsx`
-- `scripts/seo-audit.mjs` & `lighthouserc.cjs`
+## 2. Key SEO Improvements & Files Updated
+- `.env.example` & `src/config/seo.ts`: Configured `https://www.vapeshoppchennai.com` as the production canonical origin, added `slug` mapping on `serviceAreas`, and aligned keyword metadata for `Vape Shop Chennai` and Chennai local intents.
+- `src/app/sitemap.ts`: Fixed empty `<urlset>` bug and expanded `sitemap.xml` to **119 canonical URLs** with `<lastmod>`, `<changefreq>`, `<priority>`, and **54 `<image:image>` entries**:
+  - `/` (priority `1.0`)
+  - `/products` (priority `0.9`)
+  - `/locations` (priority `0.9`)
+  - 5 `/collections/[slug]` category pages (priority `0.85`)
+  - `/contact` (priority `0.8`)
+  - 58 `/locations/[slug]` Chennai neighborhood & hub pages (priority `0.8`)
+  - 52 `/products/[slug]` product pages with product images (priority `0.75`)
+- `src/app/robots.ts`: Always emits `Allow: /`, `Disallow: /api/`, `Host: https://www.vapeshoppchennai.com`, and `Sitemap: https://www.vapeshoppchennai.com/sitemap.xml`.
+- `src/data/locations.ts`: Expanded from 29 to **55 Chennai localities** + **3 multi-area hubs** (58 unique `/locations/[slug]` routes across Central Chennai, South Chennai, OMR & ECR Corridor, and West & North-West Chennai) with real pincodes, landmarks, and `getNearbyLocations()` same-zone internal linking.
+- `src/data/catalog.ts`, `src/app/products/page.tsx`, `src/app/collections/[slug]/page.tsx`: Added full `/products` catalog page and 5 dedicated category collection pages (`disposable-vapes`, `pod-systems`, `starter-kits`, `premium-e-liquids`, `coils-and-pods`) with SSR product grids, buying highlights, FAQs, and JSON-LD.
+- `src/components/seo/JsonLd.tsx`, `src/app/layout.tsx`, `src/app/page.tsx`: Separated global `SiteJsonLd` (`Organization`, `WebSite`) from homepage-only `HomeJsonLd` (`Store`, `WebPage`, `ItemList`, `FAQPage`) so homepage schema no longer duplicates onto subpages.
+- `src/app/locations/[slug]/page.tsx`: Added location-specific FAQs, category quick links, same-zone nearby hubs, `Service` + `FAQPage` + `WebPage` + `BreadcrumbList` JSON-LD, and Twitter metadata.
+- `src/app/products/[slug]/page.tsx`: Added `sku`/`url`/`itemCondition`/`seller` in `Product` JSON-LD, category breadcrumb linking to `/collections/[slug]`, category-prioritized related products, and Chennai hub links.
+- `src/components/sections/Header.tsx`, `IntroAndDeliverySection.tsx`, `Footer.tsx`: Added mobile navigation strip and replaced `#`-only footer/area links with direct crawlable `<Link>`s to `/products`, `/collections/[slug]`, and `/locations/[slug]`.
+- `scripts/seo-audit.mjs`: Expanded audit to verify canonicals, 119-URL `sitemap.xml`, `robots.txt`, and HTTP 200 + canonical + single-H1 across key subroutes.
 
 ## 3. Verification Results
 
 | Check | Command | Outcome | Notes |
 | --- | --- | --- | --- |
-| TypeScript | `npm run typecheck` | **Verified (Pass)** | 0 errors |
-| ESLint | `npm run lint` | **Verified (Pass)** | 0 errors |
-| Production Build | `npm run build` | **Verified (Pass)** | Static prerendering for `/`, `/_not-found`, `/icon`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml` |
-| Automated SEO Audit | `npm run seo:audit -- --url http://localhost:3000` | **Verified (15 Pass, 2 Warn, 0 Fail)** | Warnings are strictly for unset `NEXT_PUBLIC_SITE_URL` (canonical & sitemap `<urlset>`) |
-| Lighthouse CI | `npm run seo:lighthouse` | **Not Verified (Failed/Hung in Sandbox)** | Chrome was detected and server started, but `Run #1` failed and stalled in the sandboxed environment. Run locally outside sandbox or in CI. |
+| TypeScript | `npm.cmd run typecheck` | **Verified (Pass)** | 0 errors |
+| ESLint | `npm.cmd run lint` | **Verified (Pass)** | 0 errors |
+| Production Build | `npm.cmd run build` | **Verified (Pass)** | 124/124 static/SSG routes built (`/` + `/products` + `/locations` + 5 collections + 58 locations + 52 products + `/contact` + `/robots.txt` + `/sitemap.xml` + `/opengraph-image`) |
+| Automated SEO Audit | `node scripts/seo-audit.mjs --url http://localhost:3000 --strict-prod` | **Verified (23 Pass, 0 Warn, 0 Fail)** | Verified HTTP 200, canonicals (`https://www.vapeshoppchennai.com`), 119-URL `sitemap.xml` with 54 image entries, `robots.txt`, JSON-LD syntax, and 404 handling |
+| Lighthouse CI | `npm run seo:lighthouse` | **Not Re-run** | Not executed in this session |
 
-## 4. Metadata & Keyword Plan
-- **Title**: `Vape Shop Chennai — 100% Authentic Store & 30-Min Express Delivery`
-- **Description**: `Verified vape shop in Chennai for 100% authentic disposable vapes, refillable pod kits, coils, and imported nicotine salts with 30-60 minute discreet same-day delivery.`
-- **Primary Keyword**: `Vape Shop Chennai`
-- **Secondary Concepts**: `vape shop in Chennai`, `disposable vapes Chennai`, `pod systems Chennai`, `same-day vape delivery Chennai`, `authentic Elf Bar Chennai`, `Uwell Caliburn Chennai`
-- **Structured Data**: `Organization`, `WebSite`, `WebPage`, `FAQPage` (syntax-checked via `seo-audit.mjs`; not externally validated against Google Rich Results Test yet).
-
-## 5. Production Launch Blockers (Unresolved Inputs)
-Per `GEMINI.md` §2, placeholder values were **not** invented:
-1. **`NEXT_PUBLIC_SITE_URL`**: Production HTTPS domain is not set yet. Required before `canonical`, `sitemap.xml` `<url>`, and `robots.txt` `Sitemap:` / `Host:` are production-ready.
-2. **Verified Business Contact**: `NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_BUSINESS_PHONE`, `NEXT_PUBLIC_BUSINESS_EMAIL` are optional/unset in `.env.example`.
-3. **Real Reviews / Pricing**: Omitted per `GEMINI.md` §2 & §8 until verified business data is provided.
-4. **Analytics / Verification**: `NEXT_PUBLIC_GA_MEASUREMENT_ID` and `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` are unset.
-
-## 6. Post-Launch Checklist
-1. Set `NEXT_PUBLIC_SITE_URL` (and verified WhatsApp/phone/email if desired) in deployment environment variables and rebuild.
-2. Re-run `npm run seo:audit -- --url https://your-domain --strict-prod` and `npm run seo:lighthouse` outside the sandbox.
-3. Verify property in Google Search Console, submit `https://your-domain/sitemap.xml`, and run URL Inspection on `/`.
-4. Validate live URL in Google Rich Results Test, Schema Markup Validator, and PageSpeed Insights.
+## 4. Post-Deployment Checklist (Live Domain)
+1. Deploy these changes to production for `https://www.vapeshoppchennai.com/` (optionally also set `NEXT_PUBLIC_SITE_URL=https://www.vapeshoppchennai.com` in hosting environment variables).
+2. Ensure non-www (`https://vapeshoppchennai.com`) 301-redirects to `https://www.vapeshoppchennai.com` in your DNS/hosting (e.g., Vercel Domains) so all link equity consolidates on `www`.
+3. Open **Google Search Console** for `https://www.vapeshoppchennai.com/`, verify ownership (`NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` if using meta tag), and submit `https://www.vapeshoppchennai.com/sitemap.xml`.
+4. Run URL Inspection on `/`, `/locations`, `/locations/t-nagar`, `/products`, and `/collections/disposable-vapes` to trigger priority crawling, and validate `/`, a product page, and a location page in Google Rich Results Test.

@@ -1,7 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "./globals.css";
-import { seoConfig } from "@/config/seo";
+import {
+  SITE_NUMBER_EMBED_URL,
+  SITE_NUMBER_SLUG,
+  seoConfig,
+} from "@/config/seo";
 import { SiteJsonLd } from "@/components/seo/JsonLd";
+import { DynamicContactProvider } from "@/components/providers/DynamicContactProvider";
 import { FloatingWhatsApp } from "@/components/sections/FloatingWhatsApp";
 
 export const viewport: Viewport = {
@@ -64,8 +70,15 @@ export default function RootLayout({
     <html lang={seoConfig.language} className="h-full">
       <body className="min-h-full bg-white text-[#0f2433] flex flex-col">
         <SiteJsonLd />
-        {children}
-        <FloatingWhatsApp />
+        <DynamicContactProvider>
+          {children}
+          <FloatingWhatsApp />
+        </DynamicContactProvider>
+        <Script
+          src={SITE_NUMBER_EMBED_URL}
+          data-site={SITE_NUMBER_SLUG}
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );

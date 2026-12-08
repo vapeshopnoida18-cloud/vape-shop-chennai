@@ -12,7 +12,8 @@ import { Header } from "@/components/sections/Header";
 import { Footer } from "@/components/sections/Footer";
 import { LocationProductsStrip } from "@/components/sections/LocationProductsStrip";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
-import { buildWhatsAppHref, seoConfig } from "@/config/seo";
+import { seoConfig } from "@/config/seo";
+import { DynamicWhatsAppLink } from "@/components/providers/DynamicContactProvider";
 import { COLLECTION_PAGES } from "@/data/catalog";
 import {
   getAllLocationSlugs,
@@ -73,9 +74,7 @@ export default async function LocationDetailPage({
 
   const nearbyLocations = getNearbyLocations(location.slug, location.zone, 12);
 
-  const waHref = buildWhatsAppHref(
-    `Hi ${seoConfig.brandName}, I want to order for express delivery in ${location.name}, Chennai.`
-  );
+  const waMessage = `Hi ${seoConfig.brandName}, I want to order for express delivery in ${location.name}, Chennai.`;
 
   const baseUrl = seoConfig.siteUrl;
   const locationUrl = `${baseUrl}/locations/${location.slug}`;
@@ -227,15 +226,13 @@ export default async function LocationDetailPage({
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <a
-                    href={waHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <DynamicWhatsAppLink
+                    message={waMessage}
                     className="inline-flex items-center gap-2 rounded-full bg-[#d3a916] px-6 py-3 text-sm font-extrabold text-[#0f2433] shadow-sm transition hover:bg-[#be9712]"
                   >
                     <WhatsAppIcon className="h-4 w-4" />
                     <span>Order for {location.name} on WhatsApp</span>
-                  </a>
+                  </DynamicWhatsAppLink>
                   <Link
                     href="/contact"
                     className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-bold text-[#0f2433] transition hover:border-[#d3a916]"

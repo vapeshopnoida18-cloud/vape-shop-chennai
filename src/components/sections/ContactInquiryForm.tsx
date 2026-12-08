@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { buildWhatsAppHref, seoConfig } from "@/config/seo";
+import { seoConfig } from "@/config/seo";
+import { useDynamicContact } from "@/components/providers/DynamicContactProvider";
 
 export function ContactInquiryForm() {
+  const { buildWaHref } = useDynamicContact();
   const [name, setName] = useState("");
   const [locality, setLocality] = useState<string>(
     seoConfig.serviceAreas[0].name
@@ -39,7 +41,7 @@ export function ContactInquiryForm() {
     setPreparedText(message);
   }
 
-  const whatsappHref = preparedText ? buildWhatsAppHref(preparedText) : null;
+  const whatsappHref = preparedText ? buildWaHref(preparedText) : null;
 
   return (
     <form

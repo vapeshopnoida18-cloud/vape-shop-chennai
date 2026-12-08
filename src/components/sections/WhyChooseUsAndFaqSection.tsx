@@ -73,7 +73,7 @@ export function WhyChooseUsAndFaqSection() {
             Unmatched Quality
           </p>
           <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0f2433] sm:text-3xl">
-            Why We Are Chennai&apos;s Trusted Choice
+            Why Vape Shop Chennai Is Your Trusted Choice
           </h2>
           <p className="mt-2 text-sm text-slate-600">
             Every single piece is backed by our zero-counterfeit commitment and
@@ -107,7 +107,7 @@ export function WhyChooseUsAndFaqSection() {
               ? Got Questions?
             </span>
             <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#0f2433] sm:text-3xl">
-              Frequently Asked Questions (FAQ)
+              Vape Shop Chennai — Frequently Asked Questions (FAQ)
             </h2>
             <p className="mt-2 text-sm text-slate-600">
               Details regarding ordering, authentic products, and same-day

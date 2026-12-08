@@ -5,7 +5,11 @@ import { Header } from "@/components/sections/Header";
 import { Footer } from "@/components/sections/Footer";
 import { ContactInquiryForm } from "@/components/sections/ContactInquiryForm";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
-import { buildWhatsAppHref, seoConfig } from "@/config/seo";
+import { seoConfig } from "@/config/seo";
+import {
+  DynamicPhoneLink,
+  DynamicWhatsAppLink,
+} from "@/components/providers/DynamicContactProvider";
 
 const pageTitle = "Contact Vape Shop Chennai — Same-Day Express Delivery & Inquiry";
 const pageDescription =
@@ -33,9 +37,8 @@ export const metadata: Metadata = {
 };
 
 export default function ContactRoutePage() {
-  const whatsappHref = buildWhatsAppHref(
-    "Hi Vape Shop Chennai, I would like to check stock and 30-60 min delivery availability."
-  );
+  const whatsappMessage =
+    "Hi Vape Shop Chennai, I would like to check stock and 30-60 min delivery availability.";
 
   const baseUrl = seoConfig.siteUrl;
   const breadcrumbJsonLd: WithContext<BreadcrumbList> = {
@@ -112,24 +115,17 @@ export default function ContactRoutePage() {
                 </h2>
                 <p className="mt-1.5 text-sm font-semibold text-slate-700">
                   Chennai Express WhatsApp Desk •{" "}
-                  <a
-                    href={`tel:${seoConfig.phone.replace(/\s+/g, "")}`}
-                    className="text-[#9a7808] hover:underline"
-                  >
-                    {seoConfig.phone}
-                  </a>
+                  <DynamicPhoneLink className="text-[#9a7808] hover:underline" />
                 </p>
 
                 <div className="mt-5 flex flex-wrap items-center gap-3">
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <DynamicWhatsAppLink
+                    message={whatsappMessage}
                     className="inline-flex items-center gap-2 rounded-full bg-[#d3a916] px-5 py-2.5 text-xs font-extrabold text-[#0f2433] shadow-sm transition hover:bg-[#be9712]"
                   >
                     <WhatsAppIcon className="h-4 w-4" />
                     <span>Chat on WhatsApp</span>
-                  </a>
+                  </DynamicWhatsAppLink>
                   <a
                     href="#contact-form"
                     className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-xs font-bold text-[#0f2433] transition hover:border-[#d3a916]"

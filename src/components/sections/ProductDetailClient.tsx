@@ -2,11 +2,13 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { buildProductOrderWhatsAppHref, seoConfig } from "@/config/seo";
+import { seoConfig } from "@/config/seo";
+import { useDynamicContact } from "@/components/providers/DynamicContactProvider";
 import { formatInr, type CatalogItem } from "@/data/catalog";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
 export function ProductDetailClient({ product }: { product: CatalogItem }) {
+  const { buildProductWaHref } = useDynamicContact();
   const [selectedVariant, setSelectedVariant] = useState(
     product.flavorsOrVariants[0] ?? "Standard"
   );
@@ -20,7 +22,7 @@ export function ProductDetailClient({ product }: { product: CatalogItem }) {
   const discountPct =
     product.mrp > 0 ? Math.round((saveAmount / product.mrp) * 100) : 0;
 
-  const waHref = buildProductOrderWhatsAppHref({
+  const waHref = buildProductWaHref({
     name: product.name,
     price: formatInr(product.price),
     slug: product.slug,
@@ -101,6 +103,8 @@ export function ProductDetailClient({ product }: { product: CatalogItem }) {
       <div className="mt-6 flex flex-wrap gap-3">
         <a
           href={waHref}
+          data-whatsapp-link=""
+          data-whatsapp-text={`Hi ${seoConfig.brandName}, I want to order ${product.name} (${selectedVariant})`}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#d3a916] px-6 py-3.5 text-sm font-extrabold text-[#0f2433] shadow-sm transition hover:bg-[#be9712]"

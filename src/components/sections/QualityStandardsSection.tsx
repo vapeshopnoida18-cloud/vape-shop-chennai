@@ -52,7 +52,7 @@ export function QualityStandardsSection() {
             Service Standards
           </p>
           <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0f2433] sm:text-3xl">
-            Built for Reliability Across Chennai
+            Vape Shop Chennai — Built for Reliability &amp; Authenticity
           </h2>
           <p className="mx-auto mt-2 max-w-2xl text-sm text-slate-600">
             Transparent authenticity checks, discreet fulfillment, and rapid

@@ -6,6 +6,7 @@ import { CatalogSection } from "@/components/sections/CatalogSection";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { QualityStandardsSection } from "@/components/sections/QualityStandardsSection";
 import { WhyChooseUsAndFaqSection } from "@/components/sections/WhyChooseUsAndFaqSection";
+import { ChennaiCoverageSection } from "@/components/sections/ChennaiCoverageSection";
 import { ReviewsSection } from "@/components/sections/ReviewsSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { Footer } from "@/components/sections/Footer";
@@ -22,6 +23,7 @@ export default function HomePage() {
         <AboutSection />
         <QualityStandardsSection />
         <WhyChooseUsAndFaqSection />
+        <ChennaiCoverageSection />
         <ReviewsSection />
         <ContactSection />
       </main>

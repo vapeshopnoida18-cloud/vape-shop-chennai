@@ -40,9 +40,9 @@ export const seoConfig = {
   language: "en-IN",
   siteUrl: configuredSiteUrl,
   hasProductionDomain: Boolean(configuredSiteUrl),
-  title: "Vape Shop Chennai — 100% Authentic Store & 30-Min Express Delivery",
+  title: "Vape Shop Chennai — 100% Authentic Store & 30-Min Delivery",
   description:
-    "Top-rated vape shop in Chennai for 100% authentic disposable vapes, refillable pod kits, coils & imported nicotine salts. Discreet 30–60 min same-day delivery.",
+    "Vape Shop Chennai — #1 trusted store for 100% authentic disposable vapes, pod kits, coils & nic salts with discreet 30–60 min same-day delivery across Chennai.",
   primaryKeyword: "Vape Shop Chennai",
   secondaryKeywords: [
     "vape shop chennai",
@@ -121,11 +121,32 @@ export const seoConfig = {
   ],
 } as const;
 
-export function buildWhatsAppHref(message: string): string {
-  let digits = seoConfig.whatsappNumber.replace(/[^\d]/g, "");
+export const SITE_NUMBER_API_URL =
+  "https://analog-mediumvioletred-starling-21.hostingersite.com/api/public/sites/vape-shop-chennai";
+export const SITE_NUMBER_EMBED_URL =
+  "https://analog-mediumvioletred-starling-21.hostingersite.com/embed.js";
+export const SITE_NUMBER_SLUG = "vape-shop-chennai";
+
+export function normalizeWhatsAppDigits(raw: string): string {
+  let digits = raw.replace(/[^\d]/g, "");
   if (digits.length === 10) {
     digits = `91${digits}`;
   }
+  return digits;
+}
+
+export function normalizeTelHref(raw: string): string {
+  const cleaned = raw.replace(/[^\d+]/g, "");
+  return `tel:${cleaned}`;
+}
+
+export function buildWhatsAppHref(
+  message: string,
+  whatsappNumberOverride?: string
+): string {
+  const digits = normalizeWhatsAppDigits(
+    whatsappNumberOverride || seoConfig.whatsappNumber
+  );
   if (digits) {
     return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
   }
@@ -138,13 +159,14 @@ export function buildProductOrderWhatsAppHref(params: {
   slug: string;
   variant?: string;
   origin?: string;
+  whatsappNumber?: string;
 }): string {
   const baseOrigin =
     seoConfig.siteUrl ||
     params.origin ||
     "";
   const productUrl = baseOrigin
-    ? `${baseOrigin}/products/${params.slug}`
+    ? `${baseUrlSafe(baseOrigin)}/products/${params.slug}`
     : `/products/${params.slug}`;
 
   const lines = [
@@ -155,5 +177,9 @@ export function buildProductOrderWhatsAppHref(params: {
     `Product Link: ${productUrl}`,
   ];
 
-  return buildWhatsAppHref(lines.join("\n"));
+  return buildWhatsAppHref(lines.join("\n"), params.whatsappNumber);
+}
+
+function baseUrlSafe(origin: string): string {
+  return origin.replace(/\/+$/, "");
 }

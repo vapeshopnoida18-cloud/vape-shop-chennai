@@ -1,6 +1,6 @@
 import type { Graph } from "schema-dts";
 import { seoConfig } from "@/config/seo";
-import { CATALOG_ITEMS, FAQ_ITEMS } from "@/data/catalog";
+import { CATALOG_ITEMS, COLLECTION_PAGES, FAQ_ITEMS } from "@/data/catalog";
 import { CHENNAI_LOCALITIES } from "@/data/locations";
 
 export function SiteJsonLd() {
@@ -15,10 +15,22 @@ export function SiteJsonLd() {
         "@type": "Organization",
         "@id": orgId,
         name: seoConfig.brandName,
+        alternateName: ["Vape Shop in Chennai", "Vape Shopp Chennai"],
         logo: `${baseUrl}/logo.png`,
         url: `${baseUrl}/`,
         ...(seoConfig.email ? { email: seoConfig.email } : {}),
         ...(seoConfig.phone ? { telephone: seoConfig.phone } : {}),
+        ...(seoConfig.phone
+          ? {
+              contactPoint: {
+                "@type": "ContactPoint",
+                telephone: seoConfig.phone,
+                contactType: "customer service",
+                areaServed: "IN",
+                availableLanguage: ["English", "Tamil", "Hindi"],
+              },
+            }
+          : {}),
         areaServed: {
           "@type": "City",
           name: seoConfig.city,
@@ -83,11 +95,20 @@ export function HomeJsonLd() {
             "@type": "City",
             name: seoConfig.city,
           },
-          ...CHENNAI_LOCALITIES.slice(0, 16).map((loc) => ({
+          ...CHENNAI_LOCALITIES.map((loc) => ({
             "@type": "Place" as const,
             name: `${loc.name}, Chennai`,
           })),
         ],
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: "Vape Shop Chennai Product Categories",
+          itemListElement: COLLECTION_PAGES.map((col) => ({
+            "@type": "OfferCatalog",
+            name: col.category,
+            url: `${baseUrl}/collections/${col.slug}`,
+          })),
+        },
         parentOrganization: {
           "@id": orgId,
         },

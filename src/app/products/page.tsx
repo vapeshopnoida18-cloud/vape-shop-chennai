@@ -10,7 +10,8 @@ import type {
 import { Header } from "@/components/sections/Header";
 import { Footer } from "@/components/sections/Footer";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
-import { buildProductOrderWhatsAppHref, seoConfig } from "@/config/seo";
+import { seoConfig } from "@/config/seo";
+import { DynamicProductOrderLink } from "@/components/providers/DynamicContactProvider";
 import {
   CATALOG_ITEMS,
   COLLECTION_PAGES,
@@ -159,11 +160,6 @@ export default function ProductsIndexPage() {
               const saveAmount = Math.max(0, item.mrp - item.price);
               const discountPct =
                 item.mrp > 0 ? Math.round((saveAmount / item.mrp) * 100) : 0;
-              const orderHref = buildProductOrderWhatsAppHref({
-                name: item.name,
-                price: formatInr(item.price),
-                slug: item.slug,
-              });
 
               return (
                 <article
@@ -229,15 +225,15 @@ export default function ProductsIndexPage() {
                       >
                         Details
                       </Link>
-                      <a
-                        href={orderHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <DynamicProductOrderLink
+                        name={item.name}
+                        price={formatInr(item.price)}
+                        slug={item.slug}
                         className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#d3a916] px-3 py-2 text-xs font-extrabold text-[#0f2433] shadow-sm transition hover:bg-[#be9712]"
                       >
                         <WhatsAppIcon className="h-3.5 w-3.5" />
                         <span>Order</span>
-                      </a>
+                      </DynamicProductOrderLink>
                     </div>
                   </div>
                 </article>

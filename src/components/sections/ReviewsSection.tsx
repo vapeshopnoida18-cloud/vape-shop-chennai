@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { buildWhatsAppHref, seoConfig } from "@/config/seo";
+import { seoConfig } from "@/config/seo";
+import { DynamicWhatsAppLink } from "@/components/providers/DynamicContactProvider";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
 interface CustomerReview {
@@ -222,9 +223,7 @@ export function ReviewsSection() {
     ? CHENNAI_REVIEWS
     : CHENNAI_REVIEWS.slice(0, 6);
 
-  const waHref = buildWhatsAppHref(
-    `Hi ${seoConfig.brandName}, I would like to place an express 30-60 min order in Chennai.`
-  );
+  const waMessage = `Hi ${seoConfig.brandName}, I would like to place an express 30-60 min order in Chennai.`;
 
   return (
     <section
@@ -321,15 +320,13 @@ export function ReviewsSection() {
             <span aria-hidden="true">{showAll ? "↑" : "↓"}</span>
           </button>
 
-          <a
-            href={waHref}
-            target="_blank"
-            rel="noopener noreferrer"
+          <DynamicWhatsAppLink
+            message={waMessage}
             className="inline-flex items-center gap-2 rounded-full bg-[#d3a916] px-5 py-2.5 text-xs font-extrabold text-[#0f2433] shadow-sm transition hover:bg-[#be9712]"
           >
             <WhatsAppIcon className="h-4 w-4" />
             <span>Order on WhatsApp (30–60 Min Chennai)</span>
-          </a>
+          </DynamicWhatsAppLink>
         </div>
       </div>
     </section>

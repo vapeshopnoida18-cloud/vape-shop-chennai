@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CATALOG_ITEMS, formatInr } from "@/data/catalog";
-import { buildProductOrderWhatsAppHref } from "@/config/seo";
+import { DynamicProductOrderLink } from "@/components/providers/DynamicContactProvider";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
 export function LocationProductsStrip({ areaName }: { areaName?: string }) {
@@ -38,11 +38,6 @@ export function LocationProductsStrip({ areaName }: { areaName?: string }) {
           const saveAmount = Math.max(0, item.mrp - item.price);
           const discountPct =
             item.mrp > 0 ? Math.round((saveAmount / item.mrp) * 100) : 0;
-          const orderHref = buildProductOrderWhatsAppHref({
-            name: item.name,
-            price: formatInr(item.price),
-            slug: item.slug,
-          });
 
           return (
             <article
@@ -100,15 +95,15 @@ export function LocationProductsStrip({ areaName }: { areaName?: string }) {
                   >
                     Details
                   </Link>
-                  <a
-                    href={orderHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <DynamicProductOrderLink
+                    name={item.name}
+                    price={formatInr(item.price)}
+                    slug={item.slug}
                     className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#d3a916] px-3 py-2 text-xs font-extrabold text-[#0f2433] shadow-sm transition hover:bg-[#be9712]"
                   >
                     <WhatsAppIcon className="h-3.5 w-3.5" />
                     <span>Order</span>
-                  </a>
+                  </DynamicProductOrderLink>
                 </div>
               </div>
             </article>
