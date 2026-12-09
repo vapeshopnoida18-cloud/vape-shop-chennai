@@ -5,6 +5,7 @@ import { IntroAndDeliverySection } from "@/components/sections/IntroAndDeliveryS
 import { CatalogSection } from "@/components/sections/CatalogSection";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { QualityStandardsSection } from "@/components/sections/QualityStandardsSection";
+import { ChennaiVapeGuideSection } from "@/components/sections/ChennaiVapeGuideSection";
 import { WhyChooseUsAndFaqSection } from "@/components/sections/WhyChooseUsAndFaqSection";
 import { ChennaiCoverageSection } from "@/components/sections/ChennaiCoverageSection";
 import { ReviewsSection } from "@/components/sections/ReviewsSection";
@@ -22,6 +23,7 @@ export default function HomePage() {
         <CatalogSection />
         <AboutSection />
         <QualityStandardsSection />
+        <ChennaiVapeGuideSection />
         <WhyChooseUsAndFaqSection />
         <ChennaiCoverageSection />
         <ReviewsSection />

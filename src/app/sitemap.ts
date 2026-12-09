@@ -3,7 +3,7 @@ import { seoConfig } from "@/config/seo";
 import { CATALOG_ITEMS, COLLECTION_PAGES } from "@/data/catalog";
 import { getAllLocationSlugs } from "@/data/locations";
 
-const LAST_CONTENT_UPDATE = "2026-12-08";
+const LAST_CONTENT_UPDATE = "2026-12-09";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const siteUrl = seoConfig.siteUrl;

@@ -40,7 +40,7 @@ export const seoConfig = {
   language: "en-IN",
   siteUrl: configuredSiteUrl,
   hasProductionDomain: Boolean(configuredSiteUrl),
-  title: "Vape Shop Chennai — 100% Authentic Store & 30-Min Delivery",
+  title: "Vape Shop Chennai | Authentic Vapes & 30-Min Delivery",
   description:
     "Vape Shop Chennai — #1 trusted store for 100% authentic disposable vapes, pod kits, coils & nic salts with discreet 30–60 min same-day delivery across Chennai.",
   primaryKeyword: "Vape Shop Chennai",

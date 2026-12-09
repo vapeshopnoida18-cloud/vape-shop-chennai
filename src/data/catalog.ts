@@ -1132,4 +1132,24 @@ export const FAQ_ITEMS = [
     answer:
       "Yes. All vaping devices and nicotine-containing products are strictly intended for adults aged 21 and above. Age verification may be requested at the time of order confirmation or delivery.",
   },
+  {
+    question: "What is the price range for disposable vapes and pod kits at Vape Shop Chennai?",
+    answer:
+      "Original disposable vapes at Vape Shop Chennai start from ₹1,299 (such as Elfbar AF5000 and BC5000) up to ultra-capacity 40K–80K puff devices around ₹3,150–₹4,000, while refillable pod systems from Uwell Caliburn, VOOPOO, Geekvape, and Vaporesso range from ₹2,499 to ₹4,500.",
+  },
+  {
+    question: "Do you deliver to OMR, ECR, Tambaram, and West Chennai areas?",
+    answer:
+      "Yes. Our express delivery network covers all 55+ Chennai localities including OMR (Perungudi, Thoraipakkam, Sholinganallur, Navalur, Siruseri), ECR (Thiruvanmiyur, Palavakkam, Neelankarai), South Chennai (Adyar, Velachery, Madipakkam, Chromepet, Tambaram), and West Chennai (Anna Nagar, Guindy, Porur, Vadapalani, Ambattur).",
+  },
+  {
+    question: "Should beginners choose a disposable vape or a refillable pod system?",
+    answer:
+      "Disposable vapes like Elfbar BC5000 or Lost Mary BM6000 are easiest for plug-and-play convenience with zero setup, whereas refillable pod systems like Uwell Caliburn G3 or Vaporesso XROS 3 Mini offer better long-term value when paired with 30ml nicotine salt e-liquids and replacement pods.",
+  },
+  {
+    question: "Do you stock original replacement coils and pods in Chennai?",
+    answer:
+      "Yes. We stock factory-sealed 3-packs of original replacement cartridges such as VOOPOO Argus Top Fill V2 Pods and Geekvape Q Series Replacement Pods, and our WhatsApp desk helps confirm resistance compatibility (0.4Ω, 0.6Ω, 0.8Ω, 1.2Ω) before dispatch.",
+  },
 ] as const;
